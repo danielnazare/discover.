@@ -207,6 +207,16 @@ artiste dès l'arrivée, avant toute lecture), puis le neutre. La musique gagne 
 l'emplacement — lancer un morceau puis naviguer garde la page à la couleur de ce
 qu'on entend.
 
+### Le nom, lui, ne bouge pas
+
+La maquette remplace le wordmark par le nom de la catégorie une fois qu'un morceau
+joue, faisant du titre une ligne d'état. **Ce n'est pas ce que fait la nav** : elle
+affiche `discover.` sur chaque page. L'idée est mise de côté, pas abandonnée — le
+nom est la seule chose qui devrait rester constante pendant que tout le reste change
+de couleur en dessous. `useActiveSurface()` résout toujours un `label` et
+`@/lib/categories` garde les noms de section ; plus rien ne les consomme, et les
+rebrancher tient en une ligne dans `Nav`.
+
 ## La galerie
 
 La rangée défile horizontalement sur toute la liste, et **jouer une carte la
@@ -507,7 +517,9 @@ les trois contrôles en une seule tache). L'opacité, elle, ne bouge jamais.
       dessinés à la main, ils portent maintenant la géométrie réelle. La seule
       icône encore inventée est le volume **coupé**, que le fichier ne dessine pas.
 - [ ] Le rattachement des artistes aux catégories (`artists` / `feminin`) est
-      arbitraire, faute d'indication dans la maquette.
+      arbitraire, faute d'indication dans la maquette. Sans conséquence pour
+      l'instant : plus rien n'affiche la catégorie depuis que le wordmark est fixe.
+      À trancher en même temps que le titre-ligne-d'état.
 - [ ] Les morceaux n'ont pas d'artwork propre : une piste d'album prend la
       pochette de sa sortie, un single le portrait de l'artiste. À trancher si
       les morceaux doivent porter leur propre visuel.

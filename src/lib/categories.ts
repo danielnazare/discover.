@@ -1,10 +1,15 @@
 /**
- * Sections, used only for the nav's centre label.
+ * Sections.
  *
  * The Figma swaps the wordmark for the section name once something plays
- * ("artists", "feminin"). Colour used to live here too, but it belongs to the
- * artist — two artists in the same section flood the page differently. See
- * `Artist.surface` and `@/lib/surface`.
+ * ("artists", "feminin"). **The nav no longer does that** — the wordmark stands
+ * on every page — but the idea is parked, not dropped, so the names and the
+ * lookup stay here and `useActiveSurface()` still resolves a label. Nothing
+ * consumes it today; wiring it back is one line in `Nav`.
+ *
+ * Colour used to live here too, but it belongs to the artist — two artists in the
+ * same section flood the page differently. See `Artist.surface` and
+ * `@/lib/surface`.
  */
 
 export type Category = {
