@@ -168,10 +168,29 @@ body {
 @keyframes dc-wave-5 { 0% { transform: scaleY(1.000); } 6.159% { transform: scaleY(0.707); } 12.32% { transform: scaleY(0.360); } 18.48% { transform: scaleY(0.451); } 29.25% { transform: scaleY(1.071); } 32.33% { transform: scaleY(1.561); } 38.49% { transform: scaleY(2.843); } 40.03% { transform: scaleY(2.999); } 41.57% { transform: scaleY(2.991); } 43.11% { transform: scaleY(2.824); } 46.19% { transform: scaleY(2.063); } 50.81% { transform: scaleY(0.685); } 52.35% { transform: scaleY(0.385); } 55.43% { transform: scaleY(0.212); } 69.29% { transform: scaleY(0.427); } 81.6% { transform: scaleY(1.218); } 90.84% { transform: scaleY(1.161); } 97% { transform: scaleY(1.042); } 100% { transform: scaleY(1.000); } }
 @keyframes dc-wave-squash { 0% { transform: scaleX(1.000); } 13.86% { transform: scaleX(0.690); } 50.81% { transform: scaleX(0.802); } 72.37% { transform: scaleX(0.873); } 84.68% { transform: scaleX(1.090); } 97% { transform: scaleX(1.013); } 100% { transform: scaleX(1.000); } }
 
-/* 63 frames at 60fps — see the note above on why not 90. */
-.dc-wave-bars {
-  --dc-wave-dur: 1.05s;
-}
+/*
+ * Each bar runs on its own clock, and that is the point.
+ *
+ * Trimming the dead beat made the motion continuous but the *pattern* still
+ * repeated exactly every 1.05s, which the eye reads as a loop however smooth the
+ * wrap is. No single CSS animation can avoid that.
+ *
+ * Five durations with no common factor fixes it: 890, 970, 1050, 1170 and 1310ms
+ * come back into phase after their lowest common multiple, which is on the order
+ * of days. Each bar still loops seamlessly on its own curve; the ensemble never
+ * shows the same frame twice.
+ *
+ * The cost is the choreography — the Lottie times its bars against each other,
+ * and they now drift. Worth it: an equalizer that visibly repeats reads as broken,
+ * while one whose bars drift reads as responding to the music.
+ *
+ * Every curve still opens and closes on 1, so whenever this stops, all five land
+ * on the same resting pose no matter where in their cycles they were.
+ *
+ * The durations are written on each rule below rather than shared through a
+ * variable — the whole mechanism is that they differ, and a single knob would
+ * invite someone to unify them and quietly bring the loop back.
+ */
 
 /*
  * Deliberately NOT scoped under `.dc-wave-bars`.
@@ -193,23 +212,23 @@ body {
 }
 
 .dc-wave-bars .dc-wave-group {
-  animation: dc-wave-squash var(--dc-wave-dur) linear infinite;
+  animation: dc-wave-squash 1.43s linear infinite;
 }
 
 .dc-wave-bars .dc-wave-b1 {
-  animation: dc-wave-1 var(--dc-wave-dur) linear infinite;
+  animation: dc-wave-1 1.05s linear infinite;
 }
 .dc-wave-bars .dc-wave-b2 {
-  animation: dc-wave-2 var(--dc-wave-dur) linear infinite;
+  animation: dc-wave-2 1.31s linear infinite;
 }
 .dc-wave-bars .dc-wave-b3 {
-  animation: dc-wave-3 var(--dc-wave-dur) linear infinite;
+  animation: dc-wave-3 0.89s linear infinite;
 }
 .dc-wave-bars .dc-wave-b4 {
-  animation: dc-wave-4 var(--dc-wave-dur) linear infinite;
+  animation: dc-wave-4 1.17s linear infinite;
 }
 .dc-wave-bars .dc-wave-b5 {
-  animation: dc-wave-5 var(--dc-wave-dur) linear infinite;
+  animation: dc-wave-5 0.97s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

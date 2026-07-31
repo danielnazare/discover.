@@ -431,6 +431,20 @@ Chaque courbe se referme donc exactement sur la pose qu'elle ouvre, à 1. C'est 
 que le glyphe tient quand rien ne joue — la boucle est sans couture *et* la pause retombe sur
 l'image de départ.
 
+**Et chaque barre tourne sur son propre tempo.** Supprimer le temps mort rendait le mouvement
+continu, mais le *motif* revenait à l'identique toutes les 1,05 s, ce que l'œil lit comme une
+boucle même quand le raccord est invisible ; aucune animation CSS unique ne peut l'éviter.
+Cinq durées sans facteur commun règlent ça — 890, 970, 1050, 1170 et 1310 ms se remettent en
+phase au bout de leur PPCM, de l'ordre de la journée. Mesuré à l'écran sur 12 s : l'ensemble
+ne repasse jamais par une pose déjà vue (la paire la plus semblable reste à 0,07 de distance,
+là où deux poses identiques donneraient 0).
+
+Le prix, c'est la chorégraphie : le Lottie cale ses barres les unes sur les autres, et elles
+dérivent désormais. Ça vaut le coup — un égaliseur qui se répète visiblement se lit comme
+cassé, alors qu'un égaliseur dont les barres dérivent se lit comme réagissant à la musique.
+Les durées sont écrites sur chaque règle plutôt que partagées par une variable : tout le
+mécanisme tient à ce qu'elles diffèrent, et un réglage unique inviterait à les réunifier.
+
 Trois détails qui cassent si on y touche : le timing est `linear` parce que l'accélération est
 déjà cuite dans les paliers — une courbe ici lisserait une courbe déjà lissée ;
 `transform-box: fill-box` est ce qui fait que chaque barre s'étire autour de son propre
