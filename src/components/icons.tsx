@@ -26,15 +26,18 @@ export function PlayIcon({ className }: IconProps) {
 }
 
 /**
- * Not in the Figma file — the design only ever shows the play state. Drawn to
- * match the Iconly Pro family: two bars on the 32 grid with the same soft
- * corner radius as the play glyph.
+ * "Pause - Iconly Pro", from the `player` component set (11:2).
+ *
+ * Two stadium bars — the radius is exactly half the width, so the ends are
+ * semicircles rather than rounded corners. Earlier this icon was drawn by hand
+ * on the assumption the file only ever showed the play state; the redesigned
+ * component set carries the real one, and it is taller and wider than the guess.
  */
 export function PauseIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden className={className}>
-      <rect x="8" y="6" width="6.5" height="20" rx="3.25" />
-      <rect x="17.5" y="6" width="6.5" height="20" rx="3.25" />
+      <rect x="6.4" y="4.6665" width="7.085" height="22.6667" rx="3.5427" />
+      <rect x="18.5" y="4.6665" width="7.085" height="22.6667" rx="3.5427" />
     </svg>
   );
 }
@@ -148,39 +151,37 @@ export function ShareIcon({ className }: IconProps) {
 }
 
 /**
- * Volume. Not in the Figma file as an exported asset — the evolved player sheet
- * shows it but I could not read its geometry, so this is drawn to match the
- * Iconly family: a solid wedge plus two arcs, on the same 24 grid as the transport.
- * The muted form drops the arcs for a cross.
+ * "Volume high - Iconly Pro", from the `player` component set (11:2) — wedge
+ * plus two rounded bars, on the 32 grid like the other player glyphs. The paths
+ * are Figma's own geometry, each placed by the offset its vector carries in the
+ * frame.
+ *
+ * The muted form is the one thing here with no counterpart in the file: the set
+ * only draws the high state. The wedge is kept as-is and the two bars are
+ * swapped for a cross, so the two forms share a silhouette.
  */
 export function VolumeIcon({ className, muted }: IconProps & { muted?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden className={className}>
-      <path
-        d="M4 9.5C4 8.67 4.67 8 5.5 8H7.2L11.1 4.6C11.75 4.03 12.75 4.5 12.75 5.36V18.64C12.75 19.5 11.75 19.97 11.1 19.4L7.2 16H5.5C4.67 16 4 15.33 4 14.5V9.5Z"
-        fill="currentColor"
-      />
+    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden className={className}>
+      <g transform="translate(2.3 5.3)">
+        <path d="M10.9143 20.66C11.6036 21.0907 12.3569 21.308 13.1129 21.308C13.7609 21.308 14.4116 21.148 15.0276 20.828C16.4303 20.0974 17.3543 18.6427 17.4369 17.0427C17.7463 12.8027 17.7463 8.50403 17.4383 4.27073C17.3396 2.6494 16.4063 1.1934 15.0009 0.469396C13.6769 -0.213271 12.1876 -0.149271 10.9143 0.648062L6.91162 3.1494C6.56628 3.36673 6.06362 3.4574 5.56228 3.49606C5.11696 3.52862 4.73778 3.5421 4.40607 3.55389L4.38228 3.55473C3.18396 3.59738 2.39278 3.62556 1.34895 4.4934C-0.0137175 5.6334 -0.00571753 8.20137 0.000949137 10.2654L0.000949137 11.0334C-0.00571753 13.1 -0.0123843 15.6734 1.35295 16.8147C2.39962 17.6774 3.18762 17.7067 4.37962 17.7507L4.39796 17.7514C4.73358 17.7632 5.11678 17.7767 5.61828 17.8134C6.06895 17.8134 6.57695 17.948 6.91162 18.1574L10.9143 20.66Z" />
+      </g>
       {muted ? (
         <path
-          d="M16.5 9.5L21 14M21 9.5L16.5 14"
+          d="M23.5 12.5L29 18M29 12.5L23.5 18"
+          fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="2"
           strokeLinecap="round"
         />
       ) : (
         <>
-          <path
-            d="M16.2 9.2V14.8"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M19.6 7.4V16.6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
+          <g transform="translate(23.2 10.5)">
+            <path d="M1 11.0026C0.448 11.0026 0 10.5546 0 10.0026L0 0.999999C0 0.447999 0.448 0 1 0C1.552 0 2 0.447999 2 0.999999L2 10.0026C2 10.5546 1.552 11.0026 1 11.0026Z" />
+          </g>
+          <g transform="translate(27.7 7.6)">
+            <path d="M0 15.8907C0 16.4427 0.448 16.8907 1 16.8907C1.552 16.8907 2 16.4427 2 15.8907L2 1C2 0.448 1.552 0 1 0C0.448 0 0 0.448 0 1L0 15.8907Z" />
+          </g>
         </>
       )}
     </svg>

@@ -69,10 +69,13 @@ deviennent automatiquement un duotone de **n'importe quelle** couleur qu'on
 inonde derrière. La carte en lecture, elle, perd son blend et devient le seul
 élément en vraie couleur à l'écran.
 
-Au repos — rien en lecture — **le survol fait la même chose** : la photo revient en
-couleur, comme un aperçu de ce que la lancer ferait à toute la page. Uniquement au
-repos : dès que quelque chose joue, la couleur appartient à cette carte et rien ne
-doit la concurrencer. Le basculement est instantané, parce que `mix-blend-mode`
+**Le survol fait la même chose**, sur n'importe quelle carte : la photo revient en
+couleur, comme un aperçu de ce que la lancer ferait à toute la page. Y compris
+pendant la lecture — deux cartes sont alors en vraie couleur, celle qui joue et
+celle qu'on survole. C'était d'abord réservé à la galerie au repos, au motif que la
+couleur appartient à la carte en lecture ; ça se lit mieux ainsi, l'aperçu est aussi
+utile pendant l'écoute et le priver rendait la rangée figée dès qu'un morceau
+démarrait. Le basculement est instantané, parce que `mix-blend-mode`
 n'est pas une propriété animable — le faire fondre imposerait d'empiler une seconde
 copie de chaque image, et le blend doit rester sur la carte elle-même pour se
 teinter contre la page et non contre son propre fond.
@@ -394,9 +397,87 @@ Le store zustand porte **l'intention** (quoi jouer, où se placer), `AudioEngine
 l'état réel du navigateur et le rapporte. Aucun composant ne possède son propre élément
 audio.
 
-La légende sous le pill est aussi la porte d'entrée des pages artistes : le nom mène à
+La légende est aussi la porte d'entrée des pages artistes : le nom mène à
 `/artistes/[slug]`. C'est le seul chemin vers ces pages, et il tient parce que le player
 survit à la navigation — on part écouter, on arrive sur la page, la musique continue.
+
+### Le jeu de composants fait autorité, pas les frames de page
+
+Il y a **deux players** dans le fichier Figma. Les frames de page (`website.playing`,
+`website.artistepage`) contiennent un `player:fixed` qui instancie un composant 240×72
+avec la légende flottant *sous* le pill. Le jeu de composants `player` (nœud **11:2**)
+est la refonte : 368 de large, légende *dans* le pill, et un état de lecture repensé.
+C'est lui qui est implémenté. Si les deux divergent, 11:2 gagne.
+
+### L'état de survol de la barre est une feuille de verre
+
+Variant5 ne fait pas ce à quoi il ressemble. Il ne dilue pas le transport : il pose une
+frame **par-dessus**, remplie de blanc à 5 % avec un flou d'arrière-plan de 24.
+Les contrôles dessous gardent toute leur force — ils paraissent doux parce qu'on les
+regarde à travers du verre. Un premier passage avait lu ça comme « estomper le
+transport » et lui avait appliqué `opacity: .4`, ce qui le faisait lire comme désactivé.
+
+**La feuille couvre tout le pill, bordure comprise** (`-inset-px`). La frame la dessine en
+368×80 à y=11, en retrait dans un pill de 101 — un retrait invisible *dans Figma*, où du
+blanc à 5 % sur un pill uniforme ne change rien. Rendu sur une page inondée avec un vrai
+flou d'arrière-plan, ce même retrait trace deux coutures horizontales et la feuille se lit
+comme un panneau collé sur le player. Écart assumé aux chiffres de la frame, au service de
+son intention : la feuille, c'est le pill qui givre, pas un encart posé dedans.
+
+**Ce qui la déclenche : une colonne à la largeur de la timeline, sur toute la hauteur du
+pill, après un délai.** Les trois comptent.
+
+- **La largeur de la timeline seulement**, jamais le pill entier. Élargir au pill
+  déclenchait l'état sur le volume et sur le nom de l'artiste, qui sont ailleurs.
+- **Deux hauteurs.** Au repos, une bande de 20px autour du trait, et rien de plus — la
+  colonne a la largeur du transport, donc une version pleine hauteur au repos se glisserait
+  sous play, sous la légende et sous le lien artiste, et s'armerait dès qu'on en approche.
+  Une fois l'état levé elle s'ouvre sur toute la hauteur du pill, bordure comprise
+  (`-inset-y-px`, pas `inset-y-0`) : les contrôles sont dégagés à ce moment-là, donc le
+  pointeur peut divaguer verticalement en travaillant la barre sans que l'état se dérobe.
+- **Un délai** (250 ms) avant de basculer, sinon frôler la barre en passant dégage les
+  contrôles pour rien. Plus long qu'un passage, plus court qu'une intention.
+
+La colonne est le **premier** enfant du pill : au repos les contrôles peints après elle
+prennent le pointeur, donc elle ne bloque rien. Elle ne passe au-dessus (`z-10`) qu'une fois
+les contrôles partis.
+
+### Le curseur de volume s'ouvre à droite, et l'icône ne bouge pas
+
+Le curseur est à nous — les frames ne dessinent que l'icône. Il se déplie vers la **droite**,
+dans les 80px que le pill gagne, et l'icône reste où elle est. Les deux moitiés comptent :
+
+- **Vers la gauche**, il passait par-dessus la barre de progression : le trait s'arrête 24px
+  avant l'icône et le curseur en demande 72. Les deux se lisaient comme une seule barre
+  cassée.
+- **Déplacer l'icône** pour faire la place était pire : elle glissait hors de sous le
+  pointeur, le survol retombait, elle revenait, le pointeur était de nouveau dessus — un
+  battement visible. Une cible de survol ne doit jamais se dérober à ce qu'elle sert.
+
+**Le glyphe est dans l'encre du transport** (`#222222`) et non en noir. La frame donne
+`#000000` au volume contre `#222222` au transport — 34 valeurs d'écart, recopiées telles
+quelles au premier passage, qui faisaient lire le volume comme plus lourd que tout ce qui
+l'entoure.
+
+**La barre, elle, est la même que la timeline** : `Bar` sert les deux. Deux éléments empilés
+plutôt qu'un dégradé, parce que `Line 1` et `Line 2` portent un bout **arrondi** — un arrêt
+de dégradé laisserait un bord carré là où les deux couleurs se rencontrent. Et pas de
+poignée, comme la timeline. Les deux barres passent par le même composant précisément pour
+qu'elles ne puissent plus diverger : le volume était un dégradé avec une poignée ronde
+jusqu'à ce qu'elles soient factorisées.
+
+Épaisseur : celle de la timeline **active** (5px), pas celle de son repos (2px). Le curseur
+de volume n'existe que pendant qu'on s'en sert — il se déplie sous le pointeur et se replie
+ensuite — donc le trait de repos est la mauvaise référence : c'est celui qu'on n'a pas encore
+approché.
+
+Le mécanisme du flou n'est pas reproductible tel quel : un élément portant `backdrop-filter`
+établit un *backdrop root*, et le `backdrop-filter` d'un descendant ne voit que ce qui
+est derrière ce root. Le pill porte déjà `.dc-glass`, donc la feuille saute tout ce qui
+est peint entre les deux — le transport compris. Vérifié : passer la feuille de 24 à 72
+ne change rien au rendu. Le flou est donc porté par le transport lui-même, à une valeur
+calée sur le rendu de la frame (6, pas les 12 de la conversion habituelle, qui écrasent
+les trois contrôles en une seule tache). L'opacité, elle, ne bouge jamais.
 
 ## À faire
 
@@ -421,9 +502,10 @@ survit à la navigation — on part écouter, on arrive sur la page, la musique 
 - [ ] La lecture ne survit pas à un rechargement complet (la file est en mémoire).
       Elle survit bien à la navigation client. À persister si tu veux qu'un
       rafraîchissement reprenne où on en était.
-- [ ] L'icône **pause** n'existe pas dans le fichier Figma (la maquette ne montre
-      que l'état play) : celle en place est dessinée dans la famille Iconly, à
-      valider ou remplacer.
+- [x] ~~L'icône **pause** n'existe pas dans le fichier Figma.~~ Faux : elle est
+      dans le jeu de composants `player` (11:2), avec le volume. Les deux étaient
+      dessinés à la main, ils portent maintenant la géométrie réelle. La seule
+      icône encore inventée est le volume **coupé**, que le fichier ne dessine pas.
 - [ ] Le rattachement des artistes aux catégories (`artists` / `feminin`) est
       arbitraire, faute d'indication dans la maquette.
 - [ ] Les morceaux n'ont pas d'artwork propre : une piste d'album prend la

@@ -501,20 +501,24 @@ function ArtistCard({
         "hover:scale-[1.10] active:scale-[1.04]",
         // The pointer is replaced by the play cursor over a card.
         "[@media(pointer:fine)]:cursor-none",
-        // The playing card is the only element on screen in true colour.
+        // The playing card is the only element resting in true colour.
         !isActive && "mix-blend-luminosity",
         /*
-         * At rest, hovering brings a photo back into colour — a preview of what
-         * playing it would do to the whole page. Only at rest: once something is
-         * playing, the colour belongs to that card and nothing should compete
-         * with it.
+         * Hovering any other card brings its photo back into colour — a preview
+         * of what playing it would do to the whole page.
+         *
+         * This used to be limited to the resting gallery, on the reasoning that
+         * once something is playing the colour belongs to that card and nothing
+         * should compete with it. It reads better the other way: the preview is
+         * exactly as useful while listening, and withholding it made the row feel
+         * frozen once playback started.
          *
          * The switch is instant because `mix-blend-mode` is not an animatable
          * property. Fading it would mean stacking a second copy of every image,
          * and the blend has to stay on the card itself to tint against the page
          * surface rather than against the card's own backdrop.
          */
-        distance === null && "hover:mix-blend-normal",
+        "hover:mix-blend-normal",
       )}
     >
       {track.artist.imageUrl ? (
