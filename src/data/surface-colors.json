@@ -1,0 +1,162 @@
+{
+  "/artists/banner-1.jpg": {
+    "hex": "#552800",
+    "source": "accent"
+  },
+  "/artists/banner-2.jpg": {
+    "hex": "#512E15",
+    "source": "accent"
+  },
+  "/artists/banner-3.jpg": {
+    "hex": "#3C3D41",
+    "source": "monochrome"
+  },
+  "/artists/banner-4.jpg": {
+    "hex": "#474C1E",
+    "source": "accent"
+  },
+  "/artists/banner-5.jpg": {
+    "hex": "#1D4F4F",
+    "source": "accent"
+  },
+  "/artists/placeholder-1.jpg": {
+    "hex": "#5A1B0E",
+    "source": "accent"
+  },
+  "/artists/placeholder-2.jpg": {
+    "hex": "#512F16",
+    "source": "accent"
+  },
+  "/artists/placeholder-3.jpg": {
+    "hex": "#37393C",
+    "source": "monochrome"
+  },
+  "/artists/placeholder-4.jpg": {
+    "hex": "#474E21",
+    "source": "accent"
+  },
+  "/artists/placeholder-5.jpg": {
+    "hex": "#063D3D",
+    "source": "accent"
+  },
+  "/artists/test-01.jpg": {
+    "hex": "#5A1B0E",
+    "source": "accent"
+  },
+  "/artists/test-02.jpg": {
+    "hex": "#512F16",
+    "source": "accent"
+  },
+  "/artists/test-03.jpg": {
+    "hex": "#513019",
+    "source": "accent"
+  },
+  "/artists/test-04.jpg": {
+    "hex": "#47494C",
+    "source": "monochrome"
+  },
+  "/artists/test-05.jpg": {
+    "hex": "#063C3D",
+    "source": "accent"
+  },
+  "/artists/test-06.jpg": {
+    "hex": "#581A0C",
+    "source": "accent"
+  },
+  "/artists/test-07.jpg": {
+    "hex": "#4D2D16",
+    "source": "accent"
+  },
+  "/artists/test-08.jpg": {
+    "hex": "#5D2013",
+    "source": "accent"
+  },
+  "/artists/test-09.jpg": {
+    "hex": "#42491D",
+    "source": "accent"
+  },
+  "/artists/test-10.jpg": {
+    "hex": "#093F3F",
+    "source": "accent"
+  },
+  "/artists/test-11.jpg": {
+    "hex": "#2F3134",
+    "source": "monochrome"
+  },
+  "/artists/test-12.jpg": {
+    "hex": "#513018",
+    "source": "accent"
+  },
+  "/artists/test-13.jpg": {
+    "hex": "#5E2114",
+    "source": "accent"
+  },
+  "/artists/test-14.jpg": {
+    "hex": "#444B1F",
+    "source": "accent"
+  },
+  "/artists/test-15.jpg": {
+    "hex": "#033B3B",
+    "source": "accent"
+  },
+  "/artists/test-16.jpg": {
+    "hex": "#57190C",
+    "source": "accent"
+  },
+  "/artists/test-17.jpg": {
+    "hex": "#4F2F18",
+    "source": "accent"
+  },
+  "/artists/test-18.jpg": {
+    "hex": "#5B1D10",
+    "source": "accent"
+  },
+  "/artists/test-19.jpg": {
+    "hex": "#3F4144",
+    "source": "monochrome"
+  },
+  "/artists/test-20.jpg": {
+    "hex": "#023A3A",
+    "source": "accent"
+  },
+  "/artists/test-21.jpg": {
+    "hex": "#581A0D",
+    "source": "accent"
+  },
+  "/artists/test-22.jpg": {
+    "hex": "#4E2D15",
+    "source": "accent"
+  },
+  "/artists/test-23.jpg": {
+    "hex": "#5E2114",
+    "source": "accent"
+  },
+  "/artists/test-24.jpg": {
+    "hex": "#434A1E",
+    "source": "accent"
+  },
+  "/artists/test-25.jpg": {
+    "hex": "#093F3F",
+    "source": "accent"
+  },
+  "/artists/test-26.jpg": {
+    "hex": "#2D2F32",
+    "source": "monochrome"
+  },
+  "/artists/test-27.jpg": {
+    "hex": "#4D2E17",
+    "source": "accent"
+  },
+  "/artists/test-28.jpg": {
+    "hex": "#591C0F",
+    "source": "accent"
+  },
+  "/artists/test-29.jpg": {
+    "hex": "#3E4418",
+    "source": "accent"
+  },
+  "/artists/test-30.jpg": {
+    "hex": "#053D3D",
+    "source": "accent"
+  }
+}

@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/*
+ * DESIGN TOKENS — transcribed from the discover. Figma file.
+ *
+ * The colour model is unusual and deliberate: there is no fixed palette. Each
+ * artist carries their own colour, which floods `--dc-surface` while they play,
+ * and because the gallery cards render in `mix-blend-luminosity` they re-tint
+ * themselves against whatever that colour is. So changing artist is a
+ * one-variable change.
+ *
+ * `--dc-surface` and `--dc-ink` are written at runtime by
+ * `src/components/SurfaceFlood.tsx`. The values below are the resting state from
+ * the `website.home` frame.
+ */
+:root {
+  --dc-surface: #e8e8e8;
+  --dc-ink: #222222;
+  /* Secondary controls (repeat, shuffle) are drawn lighter in the Figma. */
+  --dc-ink-muted: #888888;
+
+  /* Translucent pill behind the transport controls — `player` component. */
+  --dc-player-fill: rgb(229 229 229 / 0.6);
+
+  /* Stadium radius. Figma uses 1000px, which clamps to a half-height pill. */
+  --dc-radius-pill: 1000px;
+
+  /* The gallery's resting card, from `website.home`. */
+  --dc-card-w: 180px;
+  --dc-card-h: 360px;
+  --dc-card-gap: 16px;
+
+  /* Card backdrop behind the luminosity blend. */
+  --dc-card-bg: #222222;
+}
+
+@theme inline {
+  --color-surface: var(--dc-surface);
+  --color-ink: var(--dc-ink);
+  --color-ink-muted: var(--dc-ink-muted);
+  --color-card: var(--dc-card-bg);
+
+  --radius-pill: var(--dc-radius-pill);
+
+  --font-sans: var(--font-archivo);
+}
+
+body {
+  background: var(--dc-surface);
+  color: var(--dc-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  /* Every type size in the design carries -0.04em. */
+  letter-spacing: -0.04em;
+  /* The flood is the main transition in the product; it must feel like light
+     changing in a room, not a state toggle. */
+  transition:
+    background-color 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/*
+ * Containers that take focus programmatically — the menu panel moves focus to
+ * itself on open, so keyboard users are not stranded behind the trigger. That is
+ * not the user tabbing to something, so it should not paint a ring.
+ *
+ * An attribute selector rather than a utility class: the rule above is unlayered
+ * and so outranks anything Tailwind emits, `outline-none` included.
+ */
+[data-focus-silent]:focus-visible {
+  outline: none;
+}
+
+/*
+ * LIQUID GLASS
+ *
+ * The material behind the play cursor, the player pill and the artist page's
+ * action pills. Transcribed from the Figma renders rather than guessed, by
+ * sampling the pixels either side of each edge:
+ *
+ * - The body is a translucent scrim (the caller supplies its own colour, since
+ *   the player is #E5E5E5 at 60% while the cursor is white at 40%).
+ * - A 1px specular rim, and **not** a uniform stroke: measured +25/255 along the
+ *   top edge, +18 along the bottom, only +5 down the sides. That is light from
+ *   above plus a bounce off the surface below, which is what the gradient here
+ *   reproduces.
+ * - No drop shadow. The background is untouched right up to the rim in the
+ *   renders, so adding one would be an invention.
+ *
+ * The caller must establish a stacking context (`relative`, `fixed`, …) and its
+ * own `border-radius`; the rim inherits it.
+ */
+/*
+ * Only the unprefixed properties are written here, on purpose. Supplying the
+ * `-webkit-` variants as well made Lightning CSS collapse the pair and emit *only*
+ * the prefixed one, which current Chrome no longer recognises — the blur silently
+ * did nothing. Left alone, the build adds whatever prefixes its targets need.
+ */
+.dc-glass {
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+
+/*
+ * The rim. A padding-box/border-box mask difference is what confines the
+ * gradient to a 1px band that follows any `border-radius` — a plain border
+ * cannot carry a gradient, and an inset box-shadow cannot vary around the shape.
+ */
+.dc-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  /*
+   * Alphas back-solved from the renders rather than eyeballed: a rim pixel sits
+   * at body + (255 − body) × alpha, so the measured lifts (+25 top, +5 sides,
+   * +18 bottom over a body averaging 175) give these three values. A first pass
+   * at 0.5/0.12/0.34 measured twice as bright as the reference.
+   */
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.31) 0%,
+    rgb(255 255 255 / 0.06) 38%,
+    rgb(255 255 255 / 0.06) 62%,
+    rgb(255 255 255 / 0.22) 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Marks the playing row on an artist page. The pill's own wave is driven by
+   the audio spectrum instead — see AudioWave. */
+@keyframes dc-wave-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.dc-wave-pulse {
+  animation: dc-wave-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
