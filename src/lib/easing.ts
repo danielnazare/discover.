@@ -134,21 +134,103 @@ export function spring({
   return { css: `linear(${points.join(",")})`, durationMs };
 }
 
+/**
+ * A spring with a wind-up: the value pulls the *wrong* way first, then goes.
+ *
+ * A move that starts at its destination-bound velocity reads as instantaneous
+ * however long it lasts — the eye has nothing to anticipate. Pulling back first
+ * gives it two beats, a gather and a release, which is what makes a movement look
+ * decided rather than switched on. It is the oldest trick in animation and it
+ * costs nothing here: `linear()` accepts values outside 0–1, so the whole thing
+ * is still one easing function on one transition.
+ *
+ * `back` is expressed as a fraction of the travel, so it scales with whatever it
+ * is applied to — a card moving 24px and a pill falling 220px both gather in
+ * proportion.
+ *
+ * Note what this does to properties that clamp. An opacity going 1 → 0 winds up
+ * *above* 1, which the browser pins at 1, so it holds for a beat before leaving.
+ * That is the same gather, and it is why the fade reads as deliberate too.
+ */
+export function springAnticipate({
+  back = 0.12,
+  backMs = 160,
+  ...opts
+}: Parameters<typeof spring>[0] & { back?: number; backMs?: number } = {}): {
+  css: string;
+  durationMs: number;
+} {
+  const release = spring(opts);
+  const releaseSamples = parseSamples(release.css);
+
+  const gather: number[] = [];
+  for (let t = 0; t <= backMs; t++) {
+    const u = t / backMs;
+    // Decelerating into the held-back pose, so the gather settles rather than
+    // slamming into the turn.
+    gather.push(-back * (1 - (1 - u) ** 2));
+  }
+
+  const durationMs = backMs + release.durationMs;
+  const points: string[] = [];
+
+  const push = (value: number, atMs: number) =>
+    points.push(`${value.toFixed(4)} ${((atMs / durationMs) * 100).toFixed(2)}%`);
+
+  const gatherStride = Math.max(1, Math.floor(gather.length / 10));
+  for (let i = 0; i < gather.length; i += gatherStride) push(gather[i], i);
+
+  for (let i = 0; i < releaseSamples.length; i++) {
+    const atMs = backMs + (i / (releaseSamples.length - 1)) * release.durationMs;
+    // Remapped so the release starts from the held-back value rather than 0.
+    push(-back + (1 + back) * releaseSamples[i], atMs);
+  }
+  points.push("1 100%");
+
+  return { css: `linear(${points.join(",")})`, durationMs };
+}
+
+/** Reads the values back out of a `linear(...)` string. */
+function parseSamples(css: string): number[] {
+  return css
+    .slice("linear(".length, -1)
+    .split(",")
+    .map((part) => Number.parseFloat(part.trim()));
+}
+
 /*
  * The three springs the handover is built from. Solved once at module load —
  * they are constants, not per-render work.
  *
  * Each carries its own duration, and callers must use it rather than a round
  * number: the curve and the duration are two halves of the same physics.
+ *
+ * All three wind up first. Without it the handover measured right and still felt
+ * abrupt: every element left at full speed from its first frame.
  */
 
-/** The card's fall. Overshoots ~3%, which is what reads as weight. */
-export const SPRING_FALL = spring({ stiffness: 260, damping: 24 });
-/** Things leaving or arriving. Brisk, and lands without a bounce. */
-export const SPRING_SOFT = spring({ stiffness: 420, damping: 38 });
-/** The banner's unfurl. Slower, and deliberately without overshoot — past 100%
-    width it would push out of the page rather than look springy. */
-export const SPRING_OPEN = spring({ stiffness: 200, damping: 30 });
+/** The card's fall. The longest gather of the three — it is the hero move. */
+export const SPRING_FALL = springAnticipate({
+  back: 0.14,
+  backMs: 220,
+  stiffness: 190,
+  damping: 22,
+});
+/** Things leaving or arriving. A shorter gather, and no bounce on landing. */
+export const SPRING_SOFT = springAnticipate({
+  back: 0.1,
+  backMs: 150,
+  stiffness: 260,
+  damping: 30,
+});
+/** The banner's unfurl. Gathers by narrowing a touch before it opens, and lands
+    without overshoot — past 100% width it would push out of the page. */
+export const SPRING_OPEN = springAnticipate({
+  back: 0.06,
+  backMs: 190,
+  stiffness: 150,
+  damping: 26,
+});
 
 /**
  * The project's standard easing, shared by the colour flood, the arch and the

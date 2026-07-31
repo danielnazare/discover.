@@ -483,8 +483,18 @@ rendu ; un élément qui bouge se lit comme une intention.
 de ce qu'il anime ne porte d'élan — ça arrive et ça s'arrête. `linear()` accepte une liste
 de points arbitraire : un vrai oscillateur amorti est donc intégré au chargement du module et
 remis à CSS comme un simple easing, sans bibliothèque d'animation et sans JavaScript sur le
-chemin des frames. La chute du pill dépasse de 3 %, ce qui est exactement ce qui se lit comme
-du poids.
+chemin des frames.
+
+**Et chaque mouvement se fait en deux temps** : il tire d'abord dans le mauvais sens, puis
+part (`springAnticipate`). Un mouvement qui démarre à la vitesse de sa destination se lit
+comme instantané quelle que soit sa durée — l'œil n'a rien à anticiper. Mesuré sur le pill :
+520px → **550px** (il s'étire vers le haut) → chute → il se pose sur 300 avec un léger
+dépassement. C'est le plus vieux truc de l'animation et il ne coûte rien ici, puisque tout
+tient encore dans une seule fonction d'easing sur une seule transition.
+
+Un détail qui se révèle utile : sur les propriétés qui écrêtent, le contre-mouvement devient
+une pause. Une opacité qui va de 1 à 0 tire *au-dessus* de 1, que le navigateur ramène à 1 —
+la carte tient donc un temps avant de partir, ce qui est le même geste.
 
 Chaque ressort **porte sa propre durée**, et les appelants l'utilisent au lieu d'un chiffre
 rond : la durée d'un ressort est un résultat de sa physique, pas un paramètre, et associer

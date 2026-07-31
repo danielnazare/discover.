@@ -54,8 +54,14 @@ export const HANDOFF_FADE_MS = SPRING_SOFT.durationMs;
 export const HANDOFF_STAGGER_MS = 70;
 export const HANDOFF_STAGGER_STEPS = 7;
 
-/** 2. The card's fall, begun while the nearer cards are still going. */
-export const HANDOFF_SHRINK_DELAY_MS = 360;
+/**
+ * 2. The card's fall, begun while the nearer cards are still going.
+ *
+ * Shorter than it looks, because the spring now opens with its own 220ms
+ * wind-up — the pause before the fall is inside the curve rather than in front
+ * of it. Timed so the card lands just after the last of the row has gone.
+ */
+export const HANDOFF_SHRINK_DELAY_MS = 240;
 export const HANDOFF_SHRINK_MS = SPRING_FALL.durationMs;
 
 /** When the navigation is finally allowed to happen. */
