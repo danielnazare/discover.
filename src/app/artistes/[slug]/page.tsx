@@ -6,6 +6,7 @@ import { DeclareArtist } from "@/lib/pageCategory";
 import { TrackRows } from "@/components/artist/TrackRows";
 import { FavoriteButton, ShareButton } from "@/components/artist/ArtistActions";
 import { BannerReveal } from "@/components/artist/BannerReveal";
+import { PageReveal } from "@/components/artist/PageReveal";
 import { formatListeners } from "@/lib/utils";
 
 // Next 16: `params` is a Promise and must be awaited.
@@ -60,79 +61,89 @@ export default async function ArtistPage({ params }: Props) {
           </BannerReveal>
         )}
 
-        <header className="flex items-center gap-2">
-          <h1 className="min-w-0 flex-1 truncate text-[60px] leading-none">{artist.name}</h1>
-          <ShareButton artistName={artist.name} />
-          <FavoriteButton artistId={artist.id} />
-        </header>
+        <PageReveal slug={artist.slug}>
+          <header className="flex items-center gap-2">
+            <h1 className="min-w-0 flex-1 truncate text-[60px] leading-none">
+              {artist.name}
+            </h1>
+            <ShareButton artistName={artist.name} />
+            <FavoriteButton artistId={artist.id} />
+          </header>
 
-        {/*
-         * Not in the frame, which only shows the name. Kept because the whole
-         * premise of the site is *why* this artist is here — dropping it would
-         * make every artist page interchangeable.
-         */}
-        <div className="max-w-3xl">
-          {artist.tagline && <p className="text-lg font-light">{artist.tagline}</p>}
-          {artist.bio && <p className="mt-3 font-light opacity-80">{artist.bio}</p>}
-          <p className="mt-4 text-sm font-light opacity-60">
-            {[
-              artist.location,
-              formatListeners(artist.discovery.listenersEstimate),
-              isUnderexposed(artist) ? null : "hors périmètre de mise en avant",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
+          {/*
+           * Not in the frame, which only shows the name. Kept because the whole
+           * premise of the site is *why* this artist is here — dropping it would
+           * make every artist page interchangeable.
+           */}
+          <div className="max-w-3xl">
+            {artist.tagline && (
+              <p className="text-lg font-light">{artist.tagline}</p>
+            )}
+            {artist.bio && (
+              <p className="mt-3 font-light opacity-80">{artist.bio}</p>
+            )}
+            <p className="mt-4 text-sm font-light opacity-60">
+              {[
+                artist.location,
+                formatListeners(artist.discovery.listenersEstimate),
+                isUnderexposed(artist)
+                  ? null
+                  : "hors périmètre de mise en avant",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
 
-        <section className="mt-8 flex flex-col gap-6">
-          <h2 className="text-2xl font-semibold">Tracks</h2>
-          <TrackRows tracks={tracks} />
-        </section>
-
-        {releases.length > 0 && (
           <section className="mt-8 flex flex-col gap-6">
-            <h2 className="text-2xl font-semibold">Albums</h2>
-            <ul className="flex flex-wrap gap-4">
-              {releases.map((release) => (
-                <li key={release.id} className="shrink-0">
-                  <div className="relative size-[200px] overflow-hidden rounded-lg bg-card">
-                    {release.coverUrl && (
-                      <Image
-                        src={release.coverUrl}
-                        alt={release.title}
-                        fill
-                        sizes="200px"
-                        className="object-cover"
-                      />
-                    )}
-                  </div>
-                  <p className="mt-2 text-sm font-light">{release.title}</p>
-                  <p className="text-sm font-light opacity-60">
-                    {release.kind} · {release.releasedAt.slice(0, 4)}
-                  </p>
+            <h2 className="text-2xl font-semibold">Tracks</h2>
+            <TrackRows tracks={tracks} />
+          </section>
+
+          {releases.length > 0 && (
+            <section className="mt-8 flex flex-col gap-6">
+              <h2 className="text-2xl font-semibold">Albums</h2>
+              <ul className="flex flex-wrap gap-4">
+                {releases.map((release) => (
+                  <li key={release.id} className="shrink-0">
+                    <div className="relative size-[200px] overflow-hidden rounded-lg bg-card">
+                      {release.coverUrl && (
+                        <Image
+                          src={release.coverUrl}
+                          alt={release.title}
+                          fill
+                          sizes="200px"
+                          className="object-cover"
+                        />
+                      )}
+                    </div>
+                    <p className="mt-2 text-sm font-light">{release.title}</p>
+                    <p className="text-sm font-light opacity-60">
+                      {release.kind} · {release.releasedAt.slice(0, 4)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {artist.links.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-6 text-sm font-light">
+              {artist.links.map((link) => (
+                <li key={link.url}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-current/40 underline-offset-4 hover:decoration-current"
+                  >
+                    {link.label}
+                  </a>
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-
-        {artist.links.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-6 text-sm font-light">
-            {artist.links.map((link) => (
-              <li key={link.url}>
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-current/40 underline-offset-4 hover:decoration-current"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
+          )}
+        </PageReveal>
       </div>
     </>
   );

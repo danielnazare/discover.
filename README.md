@@ -458,13 +458,21 @@ l'ordre du dessin exporté — le centre, puis vers l'extérieur en alternance �
 courbes sont numérotées de gauche à droite. La correspondance est écrite sur chaque tracé
 au lieu d'être cachée dans un index de sélecteur.
 
-### Le passage de la carte à la bannière, en deux temps
+### Le passage de la carte à la bannière, en quatre temps
 
-Cliquer le nom de l'artiste ne coupe pas d'un écran à l'autre. La carte en lecture
-**garde sa largeur et tombe à la hauteur de la bannière** (260×520 → 260×300), puis la
-navigation a lieu, et la bannière **s'ouvre depuis exactement cette boîte** vers la pleine
-largeur. Les deux côtés s'accordent sur un même rectangle — la coupe tombe entre deux formes
-identiques, et l'œil lit un seul objet qui continue.
+Cliquer le nom de l'artiste ne coupe pas d'un écran à l'autre :
+
+1. **la rangée se vide** — les autres cartes s'effacent, la plus lointaine en premier, si bien
+   que l'écran se resserre depuis les bords vers celle qui joue ;
+2. **le pill tombe** — il garde sa largeur et descend à la hauteur de la bannière
+   (260×520 → 260×300), seul au centre, sans rien pour le concurrencer ;
+3. **la bannière s'ouvre** depuis exactement cette boîte vers la pleine largeur ;
+4. **le contenu arrive**, pendant qu'elle finit de s'ouvrir.
+
+Les temps se chevauchent : chacun démarre pendant que le précédent finit, pour que l'ensemble
+se lise comme un seul mouvement et non comme une file d'animations. Les deux côtés
+s'accordent sur un même rectangle — la coupe tombe entre deux formes identiques, et l'œil lit
+un seul objet qui continue.
 
 Ce n'est **pas** l'API View Transitions, et pas par méconnaissance : elle a été branchée
 d'abord et le mécanisme marche, mais la carte vit dans une rangée à défilement horizontal, et

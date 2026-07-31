@@ -17,7 +17,7 @@ import {
   VolumeIcon,
 } from "@/components/icons";
 import { AudioWave } from "@/components/player/AudioWave";
-import { HANDOFF_SHRINK_MS, useHandoff } from "@/lib/handoff";
+import { HANDOFF_NAV_MS, useHandoff } from "@/lib/handoff";
 import { cn, formatDuration } from "@/lib/utils";
 import type { TrackWithContext } from "@/lib/types";
 
@@ -251,13 +251,13 @@ function PlayerPill({
   const beginHandoff = useHandoff((s) => s.begin);
 
   /**
-   * Hold the navigation while the playing card falls to the banner's height.
+   * Hold the navigation while the gallery empties around the playing card and
+   * that card falls to the banner's height.
    *
-   * The delay is the whole first beat of the movement — without it the gallery
-   * unmounts instantly and there is nothing to fall. Modified clicks and any
-   * form of open-in-new-tab are left entirely alone, and if the card is not on
-   * screen to collapse the store simply has nobody listening and the wait is a
-   * harmless quarter second.
+   * The delay is the first half of the movement — without it the gallery unmounts
+   * instantly and there is nothing to clear or to fall. Modified clicks and any
+   * form of open-in-new-tab are left entirely alone, and if there is no gallery on
+   * screen the store simply has nobody listening and the wait is half a second.
    */
   const handOff = (e: React.MouseEvent, slug: string, href: string) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
@@ -267,7 +267,7 @@ function PlayerPill({
 
     e.preventDefault();
     beginHandoff(slug);
-    window.setTimeout(() => router.push(href), HANDOFF_SHRINK_MS);
+    window.setTimeout(() => router.push(href), HANDOFF_NAV_MS);
   };
   /** Already there — the name stays plain rather than linking to this page. */
   const onArtistPage = usePathname() === artistHref;

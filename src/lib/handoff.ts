@@ -32,10 +32,41 @@ import { BANNER_H } from "@/lib/artistPage";
 export const HANDOFF_W = CARD_SIZES[0].w;
 export const HANDOFF_H = BANNER_H;
 
-/** The card's fall to the banner's height. */
-export const HANDOFF_SHRINK_MS = 260;
-/** The banner's opening, once the new page is up. */
+/*
+ * The four beats. They overlap on purpose — each starts while the one before it
+ * is still finishing, so the whole thing reads as a single movement rather than
+ * a queue of animations.
+ */
+
+/** 1. The rest of the row leaves, so the card is alone before it moves. */
+export const HANDOFF_FADE_MS = 300;
+/**
+ * Cards go in order of their distance from the one playing, the farthest first,
+ * so the row empties from the edges inward and the attention closes on the pill.
+ */
+export const HANDOFF_STAGGER_MS = 40;
+export const HANDOFF_STAGGER_STEPS = 6;
+
+/** 2. The card's fall to the banner's height, begun before the row is empty. */
+export const HANDOFF_SHRINK_DELAY_MS = 220;
+export const HANDOFF_SHRINK_MS = 320;
+
+/** When the navigation is finally allowed to happen. */
+export const HANDOFF_NAV_MS = HANDOFF_SHRINK_DELAY_MS + HANDOFF_SHRINK_MS;
+
+/** 3. The banner's opening, once the new page is up. */
 export const HANDOFF_OPEN_MS = 620;
+
+/** 4. Everything below the banner, arriving while it is still opening. */
+export const HANDOFF_CONTENT_DELAY_MS = 260;
+export const HANDOFF_CONTENT_MS = 520;
+
+/** How long a card waits before fading, given its distance from the playing one. */
+export function fadeDelayFor(distance: number | null): number {
+  if (distance === null) return 0;
+  const steps = HANDOFF_STAGGER_STEPS - Math.min(distance, HANDOFF_STAGGER_STEPS);
+  return steps * HANDOFF_STAGGER_MS;
+}
 
 type HandoffStore = {
   /** The artist being handed over to, while the card is collapsing. */
