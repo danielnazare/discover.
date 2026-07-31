@@ -420,10 +420,24 @@ plus petit nombre de paliers restant à moins de 6 % de l'original. Cette tolér
 moins d'un pixel sur une barre de 26px, et transforme 250 Ko de bibliothèque en 3 Ko de CSS
 (`dc-wave-1` à `dc-wave-5`, plus `dc-wave-squash` pour l'écrasement horizontal du groupe).
 
-Deux détails qui cassent si on y touche : le timing est `linear` parce que l'accélération est
-déjà cuite dans les paliers — une courbe ici lisserait une courbe déjà lissée ; et
+**Seules les 63 premières images sur 90 sont utilisées.** L'export est un *one-shot* : il
+danse, puis revient au neutre et s'y tient. Mesuré, le mouvement s'effondre après l'image 63
+— le dernier tiers ne porte pas 2 % du déplacement total — donc boucler le tout rejoue un
+temps mort à chaque cycle, et c'est ça qui se lit comme une animation qui s'arrête et
+redémarre au lieu de tourner. Coupée à 63, elle est continue : mesuré à l'écran, zéro
+échantillon immobile sur 2,5 cycles.
+
+Chaque courbe se referme donc exactement sur la pose qu'elle ouvre, à 1. C'est la même pose
+que le glyphe tient quand rien ne joue — la boucle est sans couture *et* la pause retombe sur
+l'image de départ.
+
+Trois détails qui cassent si on y touche : le timing est `linear` parce que l'accélération est
+déjà cuite dans les paliers — une courbe ici lisserait une courbe déjà lissée ;
 `transform-box: fill-box` est ce qui fait que chaque barre s'étire autour de son propre
-milieu, sans quoi elles pousseraient toutes vers le bas hors du glyphe.
+milieu, sans quoi elles pousseraient toutes vers le bas hors du glyphe ; et la `transition`
+sur les barres n'est **pas** portée par `.dc-wave-bars`, parce qu'elle sert au moment où
+cette classe est retirée — c'est elle qui transforme le retour au repos en glissade plutôt
+qu'en claquement.
 
 Les barres portent une classe explicite plutôt qu'un `:nth-child` : les tracés sont dans
 l'ordre du dessin exporté — le centre, puis vers l'extérieur en alternance — alors que les
