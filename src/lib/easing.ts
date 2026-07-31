@@ -68,6 +68,89 @@ export function cubicBezier(
 }
 
 /**
+ * A spring, sampled into a CSS `linear()` easing function.
+ *
+ * A `cubic-bezier` cannot overshoot past its endpoint, so nothing eased with one
+ * ever carries momentum — it arrives and stops. `linear()` takes an arbitrary
+ * list of samples, which means a real spring can be integrated here and handed to
+ * CSS as a plain easing, with no animation library at runtime and no JavaScript
+ * on the frame path.
+ *
+ * The integration is a straightforward damped harmonic oscillator, `m·x'' =
+ * −k·x − c·x'`, stepped at a fixed 1ms and run until the mass has both settled
+ * and stopped moving. Returning the duration alongside the curve matters: a
+ * spring's duration is a *result* of its physics, not a number you pick, and
+ * pairing the curve with a duration it did not come from is what makes springs
+ * look wrong.
+ */
+export function spring({
+  stiffness = 180,
+  damping = 22,
+  mass = 1,
+  restDelta = 0.002,
+}: {
+  stiffness?: number;
+  damping?: number;
+  mass?: number;
+  restDelta?: number;
+} = {}): { css: string; durationMs: number } {
+  const dt = 0.001;
+  /** Distance still to travel: starts at 1, settles at 0. */
+  let x = 1;
+  let velocity = 0;
+
+  const samples: number[] = [0];
+  const maxSteps = 4000;
+  let steps = 0;
+
+  while (steps < maxSteps) {
+    const acceleration = (-stiffness * x - damping * velocity) / mass;
+    velocity += acceleration * dt;
+    x += velocity * dt;
+    steps++;
+    samples.push(1 - x);
+
+    if (Math.abs(x) < restDelta && Math.abs(velocity) < restDelta) break;
+  }
+
+  const durationMs = steps;
+
+  /*
+   * One sample per millisecond is far more than `linear()` needs — it walks the
+   * list linearly between stops, so a few dozen evenly spaced points reproduce
+   * the curve to well under a pixel. Keeping the list short keeps the stylesheet
+   * readable and the parse cheap.
+   */
+  const wanted = 48;
+  const stride = Math.max(1, Math.floor(samples.length / wanted));
+  const points: string[] = [];
+  for (let i = 0; i < samples.length; i += stride) {
+    const at = (i / (samples.length - 1)) * 100;
+    points.push(`${samples[i].toFixed(4)} ${at.toFixed(2)}%`);
+  }
+  // Land exactly on 1, whatever the sampling left behind.
+  points.push("1 100%");
+
+  return { css: `linear(${points.join(",")})`, durationMs };
+}
+
+/*
+ * The three springs the handover is built from. Solved once at module load —
+ * they are constants, not per-render work.
+ *
+ * Each carries its own duration, and callers must use it rather than a round
+ * number: the curve and the duration are two halves of the same physics.
+ */
+
+/** The card's fall. Overshoots ~3%, which is what reads as weight. */
+export const SPRING_FALL = spring({ stiffness: 260, damping: 24 });
+/** Things leaving or arriving. Brisk, and lands without a bounce. */
+export const SPRING_SOFT = spring({ stiffness: 420, damping: 38 });
+/** The banner's unfurl. Slower, and deliberately without overshoot — past 100%
+    width it would push out of the page rather than look springy. */
+export const SPRING_OPEN = spring({ stiffness: 200, damping: 30 });
+
+/**
  * The project's standard easing, shared by the colour flood, the arch and the
  * row's scroll. Kept as one definition so they cannot drift apart.
  */

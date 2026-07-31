@@ -474,6 +474,23 @@ se lise comme un seul mouvement et non comme une file d'animations. Les deux cô
 s'accordent sur un même rectangle — la coupe tombe entre deux formes identiques, et l'œil lit
 un seul objet qui continue.
 
+Rien ne s'efface sur place : une carte qui part **descend et rétrécit**, une section qui
+arrive **monte**. Un élément qui ne fait que changer d'opacité se lit comme un défaut de
+rendu ; un élément qui bouge se lit comme une intention.
+
+**Tout est mû par des ressorts, pas par des courbes de Bézier** (`spring()` dans
+`src/lib/easing.ts`). Un `cubic-bezier` ne peut pas dépasser son point d'arrivée, donc rien
+de ce qu'il anime ne porte d'élan — ça arrive et ça s'arrête. `linear()` accepte une liste
+de points arbitraire : un vrai oscillateur amorti est donc intégré au chargement du module et
+remis à CSS comme un simple easing, sans bibliothèque d'animation et sans JavaScript sur le
+chemin des frames. La chute du pill dépasse de 3 %, ce qui est exactement ce qui se lit comme
+du poids.
+
+Chaque ressort **porte sa propre durée**, et les appelants l'utilisent au lieu d'un chiffre
+rond : la durée d'un ressort est un résultat de sa physique, pas un paramètre, et associer
+une courbe de ressort à une durée qui n'en vient pas est précisément ce qui fait qu'un
+ressort a l'air faux.
+
 Ce n'est **pas** l'API View Transitions, et pas par méconnaissance : elle a été branchée
 d'abord et le mécanisme marche, mais la carte vit dans une rangée à défilement horizontal, et
 le navigateur place son instantané à `-scrollLeft` au lieu de sa position à l'écran — mesuré

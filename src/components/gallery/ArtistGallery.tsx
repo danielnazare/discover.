@@ -15,7 +15,7 @@ import {
   ringDistance,
   sizeFor,
 } from "@/components/gallery/layout";
-import { EASE_CSS } from "@/lib/easing";
+import { EASE_CSS, SPRING_FALL, SPRING_SOFT } from "@/lib/easing";
 import {
   fadeDelayFor,
   HANDOFF_FADE_MS,
@@ -503,7 +503,14 @@ function ArtistCard({
          */
         width: w,
         height: handoff && isHandoffTarget ? HANDOFF_H : h,
+        /*
+         * Leaving cards do not just stop being visible — they drop away and
+         * shrink out. A card that only fades reads as a rendering glitch; one
+         * that moves reads as making room.
+         */
         opacity: handoff && !isHandoffTarget ? 0 : 1,
+        translate: handoff && !isHandoffTarget ? "0 24px" : undefined,
+        scale: handoff && !isHandoffTarget ? "0.92" : undefined,
         /*
          * Written out rather than composed from utilities because the two
          * transitions run at different speeds on purpose: the arch is a slow
@@ -512,8 +519,12 @@ function ArtistCard({
         transition: !handoff
           ? `width ${ARCH_MS}ms ${EASE_CSS}, height ${ARCH_MS}ms ${EASE_CSS}, scale 220ms ${EASE_CSS}`
           : isHandoffTarget
-            ? `height ${HANDOFF_SHRINK_MS}ms ${HANDOFF_SHRINK_DELAY_MS}ms ${EASE_CSS}`
-            : `opacity ${HANDOFF_FADE_MS}ms ${fadeDelayFor(distance)}ms ${EASE_CSS}`,
+            ? `height ${HANDOFF_SHRINK_MS}ms ${HANDOFF_SHRINK_DELAY_MS}ms ${SPRING_FALL.css}`
+            : [
+                `opacity ${HANDOFF_FADE_MS}ms ${fadeDelayFor(distance)}ms ${SPRING_SOFT.css}`,
+                `translate ${HANDOFF_FADE_MS}ms ${fadeDelayFor(distance)}ms ${SPRING_SOFT.css}`,
+                `scale ${HANDOFF_FADE_MS}ms ${fadeDelayFor(distance)}ms ${SPRING_SOFT.css}`,
+              ].join(", "),
       }}
       className={cn(
         "group relative shrink-0 overflow-hidden rounded-pill bg-card",

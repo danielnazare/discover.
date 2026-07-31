@@ -7,7 +7,7 @@ import {
   HANDOFF_W,
   useHandoff,
 } from "@/lib/handoff";
-import { EASE_CSS } from "@/lib/easing";
+import { SPRING_OPEN } from "@/lib/easing";
 
 /**
  * The second beat of the handoff: the banner opens from the box the playing
@@ -61,7 +61,7 @@ export function BannerReveal({
         width: opening ? HANDOFF_W : "100%",
         height: HANDOFF_H,
         marginInline: "auto",
-        transition: `width ${HANDOFF_OPEN_MS}ms ${EASE_CSS}`,
+        transition: `width ${HANDOFF_OPEN_MS}ms ${SPRING_OPEN.css}`,
       }}
       className="relative overflow-hidden rounded-pill"
     >
