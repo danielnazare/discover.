@@ -290,7 +290,7 @@ function PlayerPill({
             playing={playing}
             className="absolute bottom-[-1px] left-0 h-[56.368px] w-[222px]"
           />
-          <SongsWaveIcon className="relative size-8 text-ink" />
+          <SongsWaveIcon className="relative size-8 text-ink" playing={playing} />
         </span>
 
         {/* ---- Everything the open pill holds ---- */}

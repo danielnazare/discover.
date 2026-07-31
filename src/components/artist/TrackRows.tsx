@@ -107,7 +107,7 @@ function TrackRow({ track, queue }: { track: TrackWithContext; queue: TrackWithC
          */}
         {isCurrent && (
           <span className="absolute inset-0 grid place-items-center">
-            <SongsWaveIcon className={cn("size-6", isPlaying && "dc-wave-pulse")} />
+            <SongsWaveIcon className="size-6" playing={isPlaying} />
           </span>
         )}
       </span>

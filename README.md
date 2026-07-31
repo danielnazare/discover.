@@ -411,6 +411,25 @@ La légende est aussi la porte d'entrée des pages artistes : le nom mène à
 `/artistes/[slug]`. C'est le seul chemin vers ces pages, et il tient parce que le player
 survit à la navigation — on part écouter, on arrive sur la page, la musique continue.
 
+### Le glyphe « Songs wave » danse, sans runtime Lottie
+
+Ce qui joue est marqué par le glyphe à cinq barres, animé — export Lottie Iconly, 512×512,
+60 fps, 90 images. Plutôt que d'embarquer `lottie-web` (un quart de mégaoctet pour animer
+une icône de 32px), les courbes ont été échantillonnées image par image et simplifiées au
+plus petit nombre de paliers restant à moins de 6 % de l'original. Cette tolérance vaut
+moins d'un pixel sur une barre de 26px, et transforme 250 Ko de bibliothèque en 3 Ko de CSS
+(`dc-wave-1` à `dc-wave-5`, plus `dc-wave-squash` pour l'écrasement horizontal du groupe).
+
+Deux détails qui cassent si on y touche : le timing est `linear` parce que l'accélération est
+déjà cuite dans les paliers — une courbe ici lisserait une courbe déjà lissée ; et
+`transform-box: fill-box` est ce qui fait que chaque barre s'étire autour de son propre
+milieu, sans quoi elles pousseraient toutes vers le bas hors du glyphe.
+
+Les barres portent une classe explicite plutôt qu'un `:nth-child` : les tracés sont dans
+l'ordre du dessin exporté — le centre, puis vers l'extérieur en alternance — alors que les
+courbes sont numérotées de gauche à droite. La correspondance est écrite sur chaque tracé
+au lieu d'être cachée dans un index de sélecteur.
+
 ### Le jeu de composants fait autorité, pas les frames de page
 
 Il y a **deux players** dans le fichier Figma. Les frames de page (`website.playing`,

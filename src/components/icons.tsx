@@ -119,15 +119,33 @@ export function ShuffleIcon({ className }: IconProps) {
   );
 }
 
-/** "Songs wave" in Figma — the now-playing marker on the artist page. */
-export function SongsWaveIcon({ className }: IconProps) {
+/**
+ * "Songs wave" in Figma — the now-playing marker.
+ *
+ * `playing` sets the bars dancing, on the curves transcribed from Daniel's
+ * Iconly Lottie export. The motion lives in `globals.css`; the classes below are
+ * what bind each bar to its own curve.
+ *
+ * Bars carry an explicit class rather than being matched by `:nth-child`,
+ * because the paths are in the exported drawing order — centre, then outward
+ * alternately — while the curves are numbered left to right. Writing the mapping
+ * on each path keeps it readable instead of hiding it in a selector index.
+ */
+export function SongsWaveIcon({ className, playing }: IconProps & { playing?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden className={className}>
-      <path d="M16.0005 29.1763C15.2645 29.1763 14.6672 28.5789 14.6672 27.8429V4.15755C14.6672 3.42155 15.2645 2.82422 16.0005 2.82422C16.7365 2.82422 17.3339 3.42155 17.3339 4.15755V27.8429C17.3339 28.5789 16.7365 29.1763 16.0005 29.1763Z" />
-      <path d="M10.0212 24.9272C9.28522 24.9272 8.68789 24.3299 8.68789 23.5939V8.59115C8.68789 7.85515 9.28522 7.25781 10.0212 7.25781C10.7572 7.25781 11.3546 7.85515 11.3546 8.59115V23.5939C11.3546 24.3299 10.7572 24.9272 10.0212 24.9272Z" />
-      <path d="M20.6434 23.4077C20.6434 24.1437 21.2407 24.741 21.9767 24.741C22.7127 24.741 23.31 24.1437 23.31 23.4077V8.40501C23.31 7.66768 22.7127 7.07168 21.9767 7.07168C21.2407 7.07168 20.6434 7.66768 20.6434 8.40501V23.4077Z" />
-      <path d="M27.956 19.9512C27.22 19.9512 26.6227 19.3539 26.6227 18.6179V13.0033C26.6227 12.2673 27.22 11.6699 27.956 11.6699C28.692 11.6699 29.2893 12.2673 29.2893 13.0033V18.6179C29.2893 19.3539 28.692 19.9512 27.956 19.9512Z" />
-      <path d="M2.71055 18.9967C2.71055 19.7327 3.30788 20.3301 4.04388 20.3301C4.77988 20.3301 5.37721 19.7327 5.37721 18.9967V13.3807C5.37721 12.6448 4.77988 12.0475 4.04388 12.0475C3.30788 12.0475 2.71055 12.6448 2.71055 13.3807V18.9967Z" />
+    <svg
+      viewBox="0 0 32 32"
+      fill="currentColor"
+      aria-hidden
+      className={playing ? `dc-wave-bars ${className ?? ""}` : className}
+    >
+      <g className="dc-wave-group">
+        <path className="dc-wave-b3" d="M16.0005 29.1763C15.2645 29.1763 14.6672 28.5789 14.6672 27.8429V4.15755C14.6672 3.42155 15.2645 2.82422 16.0005 2.82422C16.7365 2.82422 17.3339 3.42155 17.3339 4.15755V27.8429C17.3339 28.5789 16.7365 29.1763 16.0005 29.1763Z" />
+        <path className="dc-wave-b2" d="M10.0212 24.9272C9.28522 24.9272 8.68789 24.3299 8.68789 23.5939V8.59115C8.68789 7.85515 9.28522 7.25781 10.0212 7.25781C10.7572 7.25781 11.3546 7.85515 11.3546 8.59115V23.5939C11.3546 24.3299 10.7572 24.9272 10.0212 24.9272Z" />
+        <path className="dc-wave-b4" d="M20.6434 23.4077C20.6434 24.1437 21.2407 24.741 21.9767 24.741C22.7127 24.741 23.31 24.1437 23.31 23.4077V8.40501C23.31 7.66768 22.7127 7.07168 21.9767 7.07168C21.2407 7.07168 20.6434 7.66768 20.6434 8.40501V23.4077Z" />
+        <path className="dc-wave-b5" d="M27.956 19.9512C27.22 19.9512 26.6227 19.3539 26.6227 18.6179V13.0033C26.6227 12.2673 27.22 11.6699 27.956 11.6699C28.692 11.6699 29.2893 12.2673 29.2893 13.0033V18.6179C29.2893 19.3539 28.692 19.9512 27.956 19.9512Z" />
+        <path className="dc-wave-b1" d="M2.71055 18.9967C2.71055 19.7327 3.30788 20.3301 4.04388 20.3301C4.77988 20.3301 5.37721 19.7327 5.37721 18.9967V13.3807C5.37721 12.6448 4.77988 12.0475 4.04388 12.0475C3.30788 12.0475 2.71055 12.6448 2.71055 13.3807V18.9967Z" />
+      </g>
     </svg>
   );
 }
