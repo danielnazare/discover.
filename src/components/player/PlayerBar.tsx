@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { usePlayer } from "@/lib/player/store";
 import { useViewMode } from "@/lib/player/viewMode";
@@ -17,6 +17,7 @@ import {
   VolumeIcon,
 } from "@/components/icons";
 import { AudioWave } from "@/components/player/AudioWave";
+import { HANDOFF_SHRINK_MS, useHandoff } from "@/lib/handoff";
 import { cn, formatDuration } from "@/lib/utils";
 import type { TrackWithContext } from "@/lib/types";
 
@@ -245,6 +246,29 @@ function PlayerPill({
 
   const artwork = track.release?.coverUrl ?? track.artist.imageUrl;
   const artistHref = `/artistes/${track.artist.slug}`;
+
+  const router = useRouter();
+  const beginHandoff = useHandoff((s) => s.begin);
+
+  /**
+   * Hold the navigation while the playing card falls to the banner's height.
+   *
+   * The delay is the whole first beat of the movement — without it the gallery
+   * unmounts instantly and there is nothing to fall. Modified clicks and any
+   * form of open-in-new-tab are left entirely alone, and if the card is not on
+   * screen to collapse the store simply has nobody listening and the wait is a
+   * harmless quarter second.
+   */
+  const handOff = (e: React.MouseEvent, slug: string, href: string) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    e.preventDefault();
+    beginHandoff(slug);
+    window.setTimeout(() => router.push(href), HANDOFF_SHRINK_MS);
+  };
   /** Already there — the name stays plain rather than linking to this page. */
   const onArtistPage = usePathname() === artistHref;
 
@@ -508,6 +532,7 @@ function PlayerPill({
             ) : (
               <Link
                 href={artistHref}
+                onClick={(e) => handOff(e, track.artist.slug, artistHref)}
                 // Faded rule rather than a hover-only one: the whole point is
                 // that this path be findable.
                 className="pointer-events-auto underline decoration-current/30 underline-offset-4 transition-[text-decoration-color] hover:decoration-current"

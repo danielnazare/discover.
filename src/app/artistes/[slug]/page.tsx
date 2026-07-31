@@ -5,6 +5,7 @@ import { catalog, isUnderexposed } from "@/lib/catalog";
 import { DeclareArtist } from "@/lib/pageCategory";
 import { TrackRows } from "@/components/artist/TrackRows";
 import { FavoriteButton, ShareButton } from "@/components/artist/ArtistActions";
+import { BannerReveal } from "@/components/artist/BannerReveal";
 import { formatListeners } from "@/lib/utils";
 
 // Next 16: `params` is a Promise and must be awaited.
@@ -47,7 +48,7 @@ export default async function ArtistPage({ params }: Props) {
       {/* The layout already clears the nav; the frame adds 32px on top of that. */}
       <div className="flex flex-col gap-10 pt-8">
         {artist.bannerUrl && (
-          <div className="relative h-[300px] w-full overflow-hidden rounded-pill">
+          <BannerReveal slug={artist.slug}>
             <Image
               src={artist.bannerUrl}
               alt={artist.name}
@@ -56,7 +57,7 @@ export default async function ArtistPage({ params }: Props) {
               className="object-cover"
               priority
             />
-          </div>
+          </BannerReveal>
         )}
 
         <header className="flex items-center gap-2">

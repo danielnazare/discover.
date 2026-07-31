@@ -16,6 +16,7 @@ import {
   sizeFor,
 } from "@/components/gallery/layout";
 import { EASE_CSS } from "@/lib/easing";
+import { HANDOFF_H, HANDOFF_SHRINK_MS, useHandoff } from "@/lib/handoff";
 import { useIntro } from "@/lib/intro";
 import { DeclareListeningView } from "@/lib/player/viewMode";
 import { cn } from "@/lib/utils";
@@ -92,6 +93,8 @@ export function ArtistGallery({ tracks }: { tracks: TrackWithContext[] }) {
   const playing = usePlayer((s) => s.playing);
   const play = usePlayer((s) => s.play);
   const toggle = usePlayer((s) => s.toggle);
+  /** Set while the player's artist link is collapsing this card into a banner. */
+  const handingOff = useHandoff((s) => s.slug);
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   /** Set while a programmatic scroll is in flight, so wrapping does not fight it. */
@@ -400,6 +403,7 @@ export function ArtistGallery({ tracks }: { tracks: TrackWithContext[] }) {
                 }
                 isActive={isActive}
                 isClone={isClone}
+                handoff={track.artist.slug === handingOff}
                 onActivate={() => (isActive ? toggle() : play(track, tracks))}
                 onHoverStart={(e) => {
                   if (e.pointerType !== "mouse") return;
@@ -447,6 +451,7 @@ function ArtistCard({
   distance,
   isActive,
   isClone,
+  handoff,
   onActivate,
   onHoverStart,
   onHoverEnd,
@@ -455,6 +460,7 @@ function ArtistCard({
   distance: number | null;
   isActive: boolean;
   isClone: boolean;
+  handoff: boolean;
   onActivate: () => void;
   onHoverStart: (e: React.PointerEvent) => void;
   onHoverEnd: () => void;
@@ -475,14 +481,23 @@ function ArtistCard({
       aria-hidden={isClone || undefined}
       tabIndex={isClone ? -1 : undefined}
       style={{
+        /*
+         * Handing over to the artist page, the card keeps its width and falls to
+         * the banner's height — the first of the movement's two beats. The second
+         * happens on the next page, where the banner opens from exactly this box.
+         * Its own faster clock, because the arch's 700ms would still be settling
+         * when the navigation lands.
+         */
         width: w,
-        height: h,
+        height: handoff ? HANDOFF_H : h,
         /*
          * Written out rather than composed from utilities because the two
          * transitions run at different speeds on purpose: the arch is a slow
          * settling movement, the hover response has to feel immediate.
          */
-        transition: `width ${ARCH_MS}ms ${EASE_CSS}, height ${ARCH_MS}ms ${EASE_CSS}, scale 220ms ${EASE_CSS}`,
+        transition: handoff
+          ? `height ${HANDOFF_SHRINK_MS}ms ${EASE_CSS}`
+          : `width ${ARCH_MS}ms ${EASE_CSS}, height ${ARCH_MS}ms ${EASE_CSS}, scale 220ms ${EASE_CSS}`,
       }}
       className={cn(
         "group relative shrink-0 overflow-hidden rounded-pill bg-card",

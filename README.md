@@ -458,6 +458,29 @@ l'ordre du dessin exporté — le centre, puis vers l'extérieur en alternance �
 courbes sont numérotées de gauche à droite. La correspondance est écrite sur chaque tracé
 au lieu d'être cachée dans un index de sélecteur.
 
+### Le passage de la carte à la bannière, en deux temps
+
+Cliquer le nom de l'artiste ne coupe pas d'un écran à l'autre. La carte en lecture
+**garde sa largeur et tombe à la hauteur de la bannière** (260×520 → 260×300), puis la
+navigation a lieu, et la bannière **s'ouvre depuis exactement cette boîte** vers la pleine
+largeur. Les deux côtés s'accordent sur un même rectangle — la coupe tombe entre deux formes
+identiques, et l'œil lit un seul objet qui continue.
+
+Ce n'est **pas** l'API View Transitions, et pas par méconnaissance : elle a été branchée
+d'abord et le mécanisme marche, mais la carte vit dans une rangée à défilement horizontal, et
+le navigateur place son instantané à `-scrollLeft` au lieu de sa position à l'écran — mesuré
+à 6470px hors champ, exactement l'offset du scroller. Tous les contournements passent par un
+élément fantôme dupliqué par-dessus la galerie. Deux animations franches qui s'accordent sur
+une forme n'en ont pas besoin — et elles donnent au mouvement ses deux temps, hauteur puis
+largeur, là où un morph les interpole en une seule diagonale.
+
+Deux détails : la navigation est retenue le temps du premier temps (sans ça la galerie se
+démonte instantanément et il n'y a rien à replier), et `BannerReveal` lit le store **une
+seule fois au premier rendu** plutôt que de s'y abonner — un passage de relais est un fait
+sur la façon dont la page a été ouverte, pas une valeur qui change pendant qu'elle est
+ouverte. Arrivée par lien direct ou rechargement, il n'y a pas de carte d'où venir : la
+bannière est simplement là.
+
 ### Le jeu de composants fait autorité, pas les frames de page
 
 Il y a **deux players** dans le fichier Figma. Les frames de page (`website.playing`,
