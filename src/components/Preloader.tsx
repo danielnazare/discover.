@@ -13,10 +13,24 @@ import { cn } from "@/lib/utils";
  * the column scrolls one word at a time and each word brightens as it reaches
  * the middle. Geometry is literal: 44px lines on a 60px pitch, 40px Archivo
  * SemiBold, so the centred word sits on "discover."'s baseline.
+ *
+ * That frozen moment is also where the roll *stops* — see `FINAL_INDEX`.
  */
 
-/** In the designer's order. The list rolls once, then the site is revealed. */
+/** In the designer's order. */
 const WORDS = ["style", "artists", "music", "song", "melody"] as const;
+
+/**
+ * The word the roll settles on — and it is not the last one.
+ *
+ * The frame's single frozen moment has "music" centred with two words above it
+ * and two below, at 30% and 16%. Rolling to the end of the list instead landed on
+ * "melody", which leaves the two rows beneath it empty: the falloff the frame is
+ * built around only exists on one side. Stopping here is what reproduces the
+ * composition, and "song" and "melody" still do their work as the lower
+ * neighbours.
+ */
+const FINAL_INDEX = WORDS.indexOf("music");
 
 const ROW_HEIGHT = 44;
 const ROW_PITCH = 60;
@@ -102,7 +116,7 @@ export function Preloader() {
   useEffect(() => {
     if (!shouldRun || phase !== "running") return;
 
-    const atEnd = index >= WORDS.length - 1;
+    const atEnd = index >= FINAL_INDEX;
     const t = setTimeout(
       () => (atEnd ? setPhase("leaving") : setIndex((i) => i + 1)),
       MS_PER_WORD,
