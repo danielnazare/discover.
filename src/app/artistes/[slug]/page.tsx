@@ -2,6 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { catalog, isUnderexposed } from "@/lib/catalog";
+import { getSelfPublishedArtist } from "@/lib/catalog/self-published";
 import { DeclareArtist } from "@/lib/pageCategory";
 import { TrackRows } from "@/components/artist/TrackRows";
 import { FavoriteButton, ShareButton } from "@/components/artist/ArtistActions";
@@ -14,7 +15,8 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const artist = await catalog.getArtistBySlug(slug);
+  const artist =
+    (await catalog.getArtistBySlug(slug)) ?? (await getSelfPublishedArtist(slug))?.artist ?? null;
   if (!artist) return { title: "Artiste introuvable — discover." };
 
   return {
@@ -31,15 +33,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function ArtistPage({ params }: Props) {
   const { slug } = await params;
-  const artist = await catalog.getArtistBySlug(slug);
+
+  const curated = await catalog.getArtistBySlug(slug);
+  // Curated (seeded) artists take priority; self-published artists live in
+  // Supabase and never appear in the curated gallery driver, so there's no
+  // slug collision to worry about between the two sources.
+  const selfPublished = curated ? null : await getSelfPublishedArtist(slug);
+  const artist = curated ?? selfPublished?.artist ?? null;
   if (!artist) notFound();
 
   // Deliberately not filtered by exposure: an artist who outgrew the discovery
   // ceiling keeps their page, they just stop being promoted.
-  const [tracks, releases] = await Promise.all([
-    catalog.listTracksByArtist(artist.id),
-    catalog.listReleasesByArtist(artist.id),
-  ]);
+  const [tracks, releases] = curated
+    ? await Promise.all([
+        catalog.listTracksByArtist(artist.id),
+        catalog.listReleasesByArtist(artist.id),
+      ])
+    : [selfPublished!.tracks, selfPublished!.releases];
 
   return (
     <>

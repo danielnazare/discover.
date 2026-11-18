@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useMenu } from "@/lib/menu";
 import { cn } from "@/lib/utils";
+import { signOutAction } from "@/lib/auth/actions";
 
 /**
  * The menu panel.
@@ -33,24 +34,28 @@ const SIGN_OUT_TOP = 366;
 
 type Item = {
   label: string;
-  /** Absent while the feature does not exist — see the note below. */
+  /** Absent while inert — either the feature doesn't exist yet, or (for
+   *  "Account") the visitor isn't signed in. See the note below. */
   href?: string;
 };
 
 /*
- * Only "Discoveries" has a destination today: it is the gallery, and the mockup
- * shows it as the active item while on that screen. The rest are account
- * features and there is no auth yet, so they are rendered exactly as designed but
- * inert rather than pointed at pages that would 404.
+ * "Discoveries" always has a destination: the gallery, shown as the active
+ * item while on that screen. "Profile" and "Settings" stay inert — those
+ * account features are still out of scope. "Account" gets a real
+ * destination once signed in; signed out, it's inert like the others,
+ * exactly as before auth existed.
  */
-const ITEMS: Item[] = [
-  { label: "Profile" },
-  { label: "Discoveries", href: "/" },
-  { label: "Account" },
-  { label: "Settings" },
-];
+function itemsFor(isAuthenticated: boolean): Item[] {
+  return [
+    { label: "Profile" },
+    { label: "Discoveries", href: "/" },
+    { label: "Account", href: isAuthenticated ? "/compte" : undefined },
+    { label: "Settings" },
+  ];
+}
 
-export function MenuPanel() {
+export function MenuPanel({ isAuthenticated }: { isAuthenticated: boolean }) {
   const open = useMenu((s) => s.open);
   const close = useMenu((s) => s.close);
   const pathname = usePathname();
@@ -113,7 +118,7 @@ export function MenuPanel() {
        * semicircle's centre — measured at x=1228 for all four, to within a pixel.
        */}
       <ul className="relative h-full text-center text-2xl">
-        {ITEMS.map((item, i) => (
+        {itemsFor(isAuthenticated).map((item, i) => (
           <li
             key={item.label}
             className="absolute inset-x-0"
@@ -129,12 +134,20 @@ export function MenuPanel() {
         ))}
 
         <li className="absolute inset-x-0" style={{ top: SIGN_OUT_TOP }}>
-          <MenuEntry
-            item={{ label: "Sign out" }}
-            pathname={pathname}
-            onNavigate={close}
-            open={open}
-          />
+          {isAuthenticated ? (
+            <form action={signOutAction}>
+              <button type="submit" tabIndex={open ? 0 : -1} className="text-[#777777] transition-colors hover:text-[#111111]">
+                Sign out
+              </button>
+            </form>
+          ) : (
+            <MenuEntry
+              item={{ label: "Sign out" }}
+              pathname={pathname}
+              onNavigate={close}
+              open={open}
+            />
+          )}
         </li>
       </ul>
     </div>

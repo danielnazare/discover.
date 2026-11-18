@@ -17,7 +17,7 @@ import { useMenu } from "@/lib/menu";
  * Re-enabling it is one line here — `useActiveSurface()` still resolves a
  * `label`, and `@/lib/categories` still holds the section names.
  */
-export function Nav() {
+export function Nav({ isAuthenticated }: { isAuthenticated: boolean }) {
   const menuOpen = useMenu((s) => s.open);
   const toggleMenu = useMenu((s) => s.toggle);
   const closeMenu = useMenu((s) => s.close);
@@ -50,7 +50,9 @@ export function Nav() {
             </button>
           ) : (
             <>
-              <Link href="/rejoindre">[join now]</Link>
+              <Link href={isAuthenticated ? "/compte" : "/rejoindre"}>
+                {isAuthenticated ? "[my account]" : "[join now]"}
+              </Link>
               <button
                 type="button"
                 onClick={toggleMenu}

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { DISCOVERY_LISTENER_CEILING } from "@/lib/catalog";
+import { SignUpForm } from "@/app/rejoindre/SignUpForm";
 
 export const metadata: Metadata = {
   title: "Rejoindre — discover.",
 };
 
 /**
- * Target of the nav's "[join now]". A stub: artist signup needs auth, upload and
- * moderation, none of which exist yet. It states the terms rather than
- * pretending to collect anything, so the nav link is not a dead end.
+ * Target of the nav's "[join now]". La curation manuelle reste la règle pour
+ * la galerie et l'accueil — s'inscrire ici publie sur sa propre page
+ * artiste, pas sur les surfaces de découverte mises en avant à la main.
  */
 export default function JoinPage() {
   return (
@@ -18,16 +19,15 @@ export default function JoinPage() {
           Publier sur discover.
         </h1>
         <p className="mt-6 text-lg font-light">
-          Les inscriptions ne sont pas encore ouvertes. Le catalogue est pour l&apos;instant
-          entièrement curaté à la main.
-        </p>
-        <p className="mt-4 font-light opacity-70">
-          Quand elles ouvriront, deux règles ne changeront pas : votre musique reste sous une
-          licence que vous choisissez, et discover. arrête de vous mettre en avant au-delà de{" "}
+          Deux règles ne changent pas : ta musique reste sous une licence que tu choisis, et
+          discover. arrête de te mettre en avant au-delà de{" "}
           {DISCOVERY_LISTENER_CEILING.toLocaleString("fr-FR")} auditeurs — c&apos;est le
-          principe du site, pas une limite technique.
+          principe du site, pas une limite technique. La mise en avant sur la galerie reste
+          curatée à la main ; s&apos;inscrire ici donne ta propre page artiste.
         </p>
       </div>
+
+      <SignUpForm />
     </main>
   );
 }
