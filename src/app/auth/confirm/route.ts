@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   // Same-origin paths only — `//evil.com` or `https://…` would be an open redirect.
   const nextParam = searchParams.get("next");
-  const next = nextParam?.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/compte";
+  const next = nextParam?.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
 
   const supabase = await createClient();
 

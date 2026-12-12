@@ -239,3 +239,14 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Account screens: the gallery wall behind the glass panel drifts left, slowly. */
+@keyframes dc-auth-drift {
+  to { transform: translateX(-50%); }
+}
+.dc-auth-wall {
+  animation: dc-auth-drift 120s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-auth-wall { animation: none; }
+}

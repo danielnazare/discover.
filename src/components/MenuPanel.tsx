@@ -41,14 +41,13 @@ type Item = {
 
 /*
  * "Discoveries" always has a destination: the gallery, shown as the active
- * item while on that screen. "Profile" and "Settings" stay inert — those
- * account features are still out of scope. "Account" gets a real
- * destination once signed in; signed out, it's inert like the others,
- * exactly as before auth existed.
+ * item while on that screen. "Profile" and "Account" get real destinations
+ * once signed in; signed out, they're inert. "Settings" stays inert — out of
+ * scope for now.
  */
 function itemsFor(isAuthenticated: boolean): Item[] {
   return [
-    { label: "Profile" },
+    { label: "Profile", href: isAuthenticated ? "/profil" : undefined },
     { label: "Discoveries", href: "/" },
     { label: "Account", href: isAuthenticated ? "/compte" : undefined },
     { label: "Settings" },

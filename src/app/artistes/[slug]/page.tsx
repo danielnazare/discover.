@@ -5,7 +5,8 @@ import { catalog, isUnderexposed } from "@/lib/catalog";
 import { getSelfPublishedArtist } from "@/lib/catalog/self-published";
 import { DeclareArtist } from "@/lib/pageCategory";
 import { TrackRows } from "@/components/artist/TrackRows";
-import { FavoriteButton, ShareButton } from "@/components/artist/ArtistActions";
+import { FollowButton, ShareButton } from "@/components/artist/ArtistActions";
+import { createClient } from "@/lib/supabase/server";
 import { BannerReveal } from "@/components/artist/BannerReveal";
 import { PageReveal } from "@/components/artist/PageReveal";
 import { formatListeners } from "@/lib/utils";
@@ -51,6 +52,16 @@ export default async function ArtistPage({ params }: Props) {
       ])
     : [selfPublished!.tracks, selfPublished!.releases];
 
+  const supabase = await createClient();
+  const [{ data: claims }, { count: followers }] = await Promise.all([
+    supabase.auth.getClaims(),
+    supabase.from("follows").select("*", { count: "exact", head: true }).eq("artist_slug", slug),
+  ]);
+  const userId = claims?.claims.sub;
+  const { data: ownFollow } = userId
+    ? await supabase.from("follows").select("user_id").eq("user_id", userId).eq("artist_slug", slug).maybeSingle()
+    : { data: null };
+
   return (
     <>
       {/* Floods the page with this artist's colour on arrival, before playback. */}
@@ -77,7 +88,12 @@ export default async function ArtistPage({ params }: Props) {
               {artist.name}
             </h1>
             <ShareButton artistName={artist.name} />
-            <FavoriteButton artistId={artist.id} />
+            <FollowButton
+              key={String(Boolean(ownFollow))}
+              artistSlug={artist.slug}
+              initialFollowing={Boolean(ownFollow)}
+              isAuthenticated={Boolean(userId)}
+            />
           </header>
 
           {/*
@@ -96,6 +112,7 @@ export default async function ArtistPage({ params }: Props) {
               {[
                 artist.location,
                 formatListeners(artist.discovery.listenersEstimate),
+                followers ? `${followers} abonné${followers > 1 ? "s" : ""} sur discover.` : null,
                 isUnderexposed(artist)
                   ? null
                   : "hors périmètre de mise en avant",

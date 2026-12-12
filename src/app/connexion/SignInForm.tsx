@@ -1,30 +1,41 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInAction } from "@/lib/auth/actions";
-
-const FIELD =
-  "w-full border-b border-current/20 bg-transparent py-2 font-light outline-none placeholder:text-current/40 focus:border-current/60";
+import { CTA, ERROR, FIELD, LINK } from "@/components/auth/styles";
 
 export function SignInForm() {
   const [state, formAction, pending] = useActionState(signInAction, null);
 
   return (
-    <form action={formAction} className="mt-10 flex max-w-sm flex-col gap-6">
-      <input name="email" type="email" placeholder="Email" required className={FIELD} />
-      <input name="password" type="password" placeholder="Mot de passe" required className={FIELD} />
+    <form action={formAction} className="mt-8 flex flex-col gap-5">
+      <input name="email" type="email" placeholder="Email" required autoComplete="email" className={FIELD} />
+      <input
+        name="password"
+        type="password"
+        placeholder="Mot de passe"
+        required
+        autoComplete="current-password"
+        className={FIELD}
+      />
 
-      {state && "error" in state && (
-        <p className="text-sm text-[#b3271f]">{state.error}</p>
-      )}
+      {state && "error" in state && <p className={ERROR}>{state.error}</p>}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="dc-glass mt-2 self-start rounded-pill bg-[var(--dc-player-fill)] px-8 py-3 text-[#111111] transition-opacity hover:opacity-80 disabled:opacity-50"
-      >
+      <button type="submit" disabled={pending} className={CTA}>
         {pending ? "Connexion…" : "Se connecter"}
       </button>
+
+      <p className="text-sm font-light opacity-70">
+        Pas encore de compte ?{" "}
+        <Link href="/rejoindre" className={LINK}>
+          Rejoindre discover.
+        </Link>
+        {" · "}
+        <Link href="/mot-de-passe-oublie" className={LINK}>
+          Mot de passe oublié
+        </Link>
+      </p>
     </form>
   );
 }

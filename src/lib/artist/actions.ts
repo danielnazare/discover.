@@ -3,7 +3,48 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/slug";
+import { catalog } from "@/lib/catalog";
 import type { LicenseCode } from "@/lib/types";
+
+export type CreateArtistState = { error: string } | null;
+
+/**
+ * Attaches the one artist page an account may own (`artists.owner_id` is
+ * unique). Runs under RLS — the "owners create own artist row" policy only
+ * lets a user insert a row they own.
+ */
+export async function createArtistAction(
+  _prevState: CreateArtistState,
+  formData: FormData,
+): Promise<CreateArtistState> {
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Le nom d'artiste est obligatoire." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims.sub;
+  if (!userId) return { error: "Session expirée, reconnecte-toi." };
+
+  const baseSlug = slugify(name) || "artiste";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const slug = attempt === 0 ? baseSlug : `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+    // Curated artists live in the local catalogue and win the artist route,
+    // so their slugs must count as taken too.
+    if (await catalog.getArtistBySlug(slug)) continue;
+
+    const { error } = await supabase.from("artists").insert({ owner_id: userId, slug, name });
+    if (!error) {
+      revalidatePath("/compte");
+      return null;
+    }
+    if (error.code !== "23505") return { error: "Impossible de créer la page artiste." };
+    // 23505 is either a slug collision (retry) or an artist row already
+    // owned by this user — the next attempt with a fresh slug tells them apart.
+    const { data: existing } = await supabase.from("artists").select("id").eq("owner_id", userId).maybeSingle();
+    if (existing) return { error: "Tu as déjà une page artiste." };
+  }
+  return { error: "Impossible de générer une URL unique." };
+}
 
 export type CreateTrackState = { error: string } | { ok: true } | null;
 
@@ -88,4 +129,25 @@ export async function createTrackAction(
   revalidatePath("/compte");
   revalidatePath(`/artistes/${artist.slug}`);
   return { ok: true };
+}
+
+/**
+ * Follow / unfollow by artist slug — works for curated artists (local
+ * catalogue) and self-published ones alike. RLS pins `user_id` to the
+ * caller; the return value is the new state so the button can settle on it.
+ */
+export async function toggleFollowAction(artistSlug: string, follow: boolean): Promise<boolean | null> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims.sub;
+  if (!userId) return null;
+
+  const { error } = follow
+    ? await supabase.from("follows").upsert({ user_id: userId, artist_slug: artistSlug }, { ignoreDuplicates: true })
+    : await supabase.from("follows").delete().eq("user_id", userId).eq("artist_slug", artistSlug);
+  if (error) return !follow;
+
+  revalidatePath(`/artistes/${artistSlug}`);
+  revalidatePath("/nouveautes");
+  return follow;
 }

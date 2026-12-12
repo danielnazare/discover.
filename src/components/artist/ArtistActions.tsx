@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useOptimistic, useState, useTransition } from "react";
+import { toggleFollowAction } from "@/lib/artist/actions";
 import { ShareIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -10,8 +12,6 @@ import { cn } from "@/lib/utils";
  * Both are light islands: translucent scrim, dark ink, unaffected by the page's
  * flood — the same rule as the transport pill.
  */
-
-const FAVORITES_KEY = "dc:favorites";
 
 /** Shared shape so the two pills stay identical, as they are in the frame. */
 const PILL =
@@ -60,70 +60,48 @@ export function ShareButton({ artistName }: { artistName: string }) {
 }
 
 /**
- * Favourites live in `localStorage` for now.
- *
- * Deliberately a real, working toggle rather than a decorative button: it is
- * honest about being device-local until accounts exist, and the stored ids
- * migrate to a user row later without changing this component's contract.
+ * Follow, Spotify-style: the only way to keep an artist. Signed out, the
+ * pill leads to sign-up instead of pretending to work. The optimistic state
+ * flips instantly; the action's return value is what it settles on.
  */
-/** Fired on the same tab, since `storage` only notifies the *other* tabs. */
-const FAVORITES_EVENT = "dc:favorites-changed";
+export function FollowButton({
+  artistSlug,
+  initialFollowing,
+  isAuthenticated,
+}: {
+  artistSlug: string;
+  initialFollowing: boolean;
+  isAuthenticated: boolean;
+}) {
+  const [following, setFollowing] = useState(initialFollowing);
+  const [optimistic, setOptimistic] = useOptimistic(following);
+  const [pending, startTransition] = useTransition();
 
-function subscribeToFavorites(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(FAVORITES_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(FAVORITES_EVENT, onChange);
-  };
-}
-
-export function FavoriteButton({ artistId }: { artistId: string }) {
-  /*
-   * Read through `useSyncExternalStore`: localStorage is exactly the "external
-   * system" it exists for. The snapshot is a boolean rather than the array, so
-   * it stays referentially stable between reads — returning a fresh array here
-   * would loop forever.
-   */
-  const favorited = useSyncExternalStore(
-    subscribeToFavorites,
-    useCallback(() => readFavorites().includes(artistId), [artistId]),
-    () => false,
-  );
+  if (!isAuthenticated) {
+    return (
+      <Link href="/rejoindre" className={cn(PILL, "shrink-0 text-lg")}>
+        follow
+      </Link>
+    );
+  }
 
   function toggle() {
-    const next = favorited
-      ? readFavorites().filter((id) => id !== artistId)
-      : [...readFavorites(), artistId];
-
-    try {
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-    } catch {
-      // Private browsing or a full quota: nothing to persist, and the snapshot
-      // below will simply report the unchanged value.
-    }
-    window.dispatchEvent(new Event(FAVORITES_EVENT));
+    startTransition(async () => {
+      setOptimistic(!following);
+      const next = await toggleFollowAction(artistSlug, !following);
+      if (next !== null) setFollowing(next);
+    });
   }
 
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-pressed={favorited}
+      disabled={pending}
+      aria-pressed={optimistic}
       className={cn(PILL, "shrink-0 text-lg")}
     >
-      {favorited ? "in favorites" : "add to favorite"}
+      {optimistic ? "following" : "follow"}
     </button>
   );
-}
-
-function readFavorites(): string[] {
-  try {
-    const raw = localStorage.getItem(FAVORITES_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    // Guard against a hand-edited or stale value shaped differently.
-    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
-  } catch {
-    return [];
-  }
 }
